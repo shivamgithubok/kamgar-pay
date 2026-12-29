@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
@@ -46,7 +47,7 @@ export default function LoginPage() {
             L
           </div>
           <CardTitle className="text-2xl font-semibold tracking-tight">Sign in to Labour ERP</CardTitle>
-          <CardDescription>Use the demo account watermarks below. Signup is not needed.</CardDescription>
+          <CardDescription>Sign in with your company code. Each company only sees its own workers and payroll.</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="space-y-4" onSubmit={handleSubmit}>
@@ -87,7 +88,13 @@ export default function LoginPage() {
               {isSubmitting ? "Signing in…" : "Sign in"}
             </Button>
           </form>
-          <p className="mt-4 rounded-xl bg-muted px-3 py-2 text-xs leading-5 text-muted-foreground">
+          <p className="mt-4 text-center text-sm text-muted-foreground">
+            New contractor?{" "}
+            <Link className="font-semibold text-foreground underline underline-offset-4" href="/signup">
+              Create your company
+            </Link>
+          </p>
+          <p className="mt-3 rounded-xl bg-muted px-3 py-2 text-xs leading-5 text-muted-foreground">
             Demo login: <span className="font-semibold text-foreground">demo</span> /{" "}
             <span className="font-semibold text-foreground">admin@example.com</span> /{" "}
             <span className="font-semibold text-foreground">password123</span>

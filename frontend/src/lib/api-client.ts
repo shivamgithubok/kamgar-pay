@@ -127,6 +127,22 @@ export async function login(payload: { organization_code: string; email: string;
   );
 }
 
+export async function registerOrganization(payload: {
+  organization_name: string;
+  organization_code: string;
+  full_name: string;
+  email: string;
+  password: string;
+}) {
+  return request<{ access_token: string; token_type: string; expires_in: number; user: UserResponse }>(
+    "/auth/register",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
 export async function getCurrentUser() {
   return request<UserResponse>("/users/me");
 }

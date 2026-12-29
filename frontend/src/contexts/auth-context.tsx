@@ -3,7 +3,16 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { ApiError, clearAuthToken, getCurrentUser, getStoredAuthToken, login, setAuthToken, type UserResponse } from "@/lib/api-client";
+import {
+  ApiError,
+  clearAuthToken,
+  getCurrentUser,
+  getStoredAuthToken,
+  login,
+  registerOrganization,
+  setAuthToken,
+  type UserResponse,
+} from "@/lib/api-client";
 
 type AuthStatus = "loading" | "ready";
 
@@ -12,6 +21,13 @@ type AuthContextValue = {
   isAuthenticated: boolean;
   status: AuthStatus;
   signIn: (payload: { organization_code: string; email: string; password: string }) => Promise<void>;
+  signUp: (payload: {
+    organization_name: string;
+    organization_code: string;
+    full_name: string;
+    email: string;
+    password: string;
+  }) => Promise<void>;
   signOut: () => void;
   refreshUser: () => Promise<void>;
 };
@@ -57,6 +73,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     router.replace("/");
   };
 
+  const signUp = async (payload: {
+    organization_name: string;
+    organization_code: string;
+    full_name: string;
+    email: string;
+    password: string;
+  }) => {
+    const response = await registerOrganization(payload);
+    setAuthToken(response.access_token);
+    setUser(response.user);
+    setStatus("ready");
+    router.replace("/");
+  };
+
   const signOut = () => {
     clearAuthToken();
     setUser(null);
@@ -70,6 +100,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isAuthenticated: Boolean(user),
       status,
       signIn,
+      signUp,
       signOut,
       refreshUser,
     }),

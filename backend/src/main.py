@@ -21,10 +21,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -56,14 +53,15 @@ def ensure_sqlite_columns() -> None:
 
 def run_migrations() -> None:
     Base.metadata.create_all(bind=engine)
-    ensure_sqlite_columns()
+    if settings.is_sqlite:
+        ensure_sqlite_columns()
 
 
 def seed_demo_account() -> None:
     db = SessionLocal()
     try:
-        existing_organization = db.execute(select(Organization)).scalar_one_or_none()
-        if existing_organization is not None:
+        existing_demo = db.execute(select(Organization).where(Organization.code == "demo")).scalar_one_or_none()
+        if existing_demo is not None:
             return
 
         register_organization_admin(
@@ -88,4 +86,4 @@ def startup_event() -> None:
 
 @app.get("/health", tags=["health"])
 def health_check() -> dict[str, str]:
-    return {"status": "ok"}
+    return {"status": "ok", "database": "sqlite" if settings.is_sqlite else "postgresql"}

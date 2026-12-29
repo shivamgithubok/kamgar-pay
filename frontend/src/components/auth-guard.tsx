@@ -10,11 +10,13 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  const isPublicPath = pathname === "/login" || pathname === "/signup";
+
   useEffect(() => {
-    if (status === "ready" && !isAuthenticated && pathname !== "/login") {
+    if (status === "ready" && !isAuthenticated && !isPublicPath) {
       router.replace("/login");
     }
-  }, [isAuthenticated, pathname, router, status]);
+  }, [isAuthenticated, isPublicPath, router, status]);
 
   if (status === "loading") {
     return (
@@ -27,7 +29,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!isAuthenticated && pathname !== "/login") {
+  if (!isAuthenticated && !isPublicPath) {
     return null;
   }
 
