@@ -593,7 +593,7 @@ class DocumentLink(TimestampMixin, Base):
 
     __table_args__ = (
         CheckConstraint(
-            "(worker_id IS NOT NULL) + (site_id IS NOT NULL) + (expense_id IS NOT NULL) + (payroll_id IS NOT NULL) >= 1",
+            "worker_id IS NOT NULL OR site_id IS NOT NULL OR expense_id IS NOT NULL OR payroll_id IS NOT NULL",
             name="document_link_has_target",
         ),
         Index("ix_document_links_document_id", "document_id"),
